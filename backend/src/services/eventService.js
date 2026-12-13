@@ -24,4 +24,9 @@ const createEvent = async (input) => {
   }
 };
 
-module.exports = { createEvent };
+// Events that have not started yet, soonest first. Sold-out events are
+// kept on purpose: the UI shows them with a disabled "Sold out" button.
+const listUpcomingEvents = async () =>
+  Event.find({ date: { $gt: new Date() } }).sort({ date: 1 });
+
+module.exports = { createEvent, listUpcomingEvents };
