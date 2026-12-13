@@ -1,4 +1,5 @@
 const Event = require('../models/Event');
+const Booking = require('../models/Booking');
 const AppError = require('../utils/AppError');
 const escapeRegex = require('../utils/escapeRegex');
 const assertValidObjectId = require('../utils/assertValidObjectId');
@@ -98,10 +99,22 @@ const updateEvent = async (id, input) => {
   return event;
 };
 
-// Removes an event. (In Step 8 we will refuse to delete events that
-// still have confirmed bookings.)
+// Removes an event, unless people still hold confirmed tickets for it.
+// Deleting such an event would silently take away tickets they paid for;
+// the bookings must be cancelled first.
 const deleteEvent = async (id) => {
   assertValidObjectId(id, 'event id');
+
+  const hasConfirmedBookings = await Booking.exists({
+    event: id,
+    status: 'confirmed',
+  });
+  if (hasConfirmedBookings) {
+    throw new AppError(
+      'Cannot delete an event that has confirmed bookings. Cancel them first.',
+      409
+    );
+  }
 
   const event = await Event.findByIdAndDelete(id);
   if (!event) {
