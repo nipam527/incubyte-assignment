@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+/* Design tokens: every colour and font in the app comes from here. */
+@theme {
+  --font-display: "Bebas Neue", Impact, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
+
+  --color-paper: #f4ecd8;   /* page background */
+  --color-card: #fffaf0;    /* ticket background */
+  --color-ink: #1a1a1a;     /* text and outlines */
+  --color-stamp: #d62828;   /* main accent (buttons, highlights) */
+  --color-stamp-dark: #a61e1e;
+  --color-mustard: #f4b942; /* secondary accent */
+  --color-sage: #2f6f5e;    /* success */
+}
+
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+/* ---- Ticket shape ----
+   .ticket-wrap draws the outline and shadow, .ticket cuts the two
+   half-circle notches where the tear-off stub starts. */
+.ticket-wrap {
+  filter: drop-shadow(2px 0 0 var(--color-ink))
+    drop-shadow(-2px 0 0 var(--color-ink))
+    drop-shadow(0 2px 0 var(--color-ink))
+    drop-shadow(0 -2px 0 var(--color-ink))
+    drop-shadow(6px 6px 0 rgb(26 26 26 / 0.25));
+}
+
+.ticket {
+  --stub-h: 88px; /* height of the tear-off part */
+  --notch: 12px;  /* radius of the half-circle cut-outs */
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 calc(100% - var(--stub-h)), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% calc(100% - var(--stub-h)), #0000 98%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at 0 calc(100% - var(--stub-h)), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% calc(100% - var(--stub-h)), #0000 98%, #000) right / 51% 100% no-repeat;
+}
+
+.ticket-stub {
+  height: var(--stub-h);
+}
