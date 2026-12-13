@@ -98,4 +98,21 @@ const updateEvent = async (id, input) => {
   return event;
 };
 
-module.exports = { createEvent, listUpcomingEvents, searchEvents, updateEvent };
+// Removes an event. (In Step 8 we will refuse to delete events that
+// still have confirmed bookings.)
+const deleteEvent = async (id) => {
+  assertValidObjectId(id, 'event id');
+
+  const event = await Event.findByIdAndDelete(id);
+  if (!event) {
+    throw new AppError('Event not found', 404);
+  }
+};
+
+module.exports = {
+  createEvent,
+  listUpcomingEvents,
+  searchEvents,
+  updateEvent,
+  deleteEvent,
+};

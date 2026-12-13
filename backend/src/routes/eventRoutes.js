@@ -14,5 +14,6 @@ router.get('/search', authenticate, eventController.searchEvents);
 // Admin-only routes: first prove who you are, then check you are an admin.
 router.post('/', authenticate, requireAdmin, eventController.createEvent);
 router.put('/:id', authenticate, requireAdmin, eventController.updateEvent);
+router.delete('/:id', authenticate, requireAdmin, eventController.deleteEvent);
 
 module.exports = router;
