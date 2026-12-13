@@ -109,10 +109,32 @@ const deleteEvent = async (id) => {
   }
 };
 
+// Adds seats to an event's current count. Uses a single atomic $inc, so two
+// admins adding seats at the same moment can never overwrite each other.
+const addSeats = async (id, seats) => {
+  assertValidObjectId(id, 'event id');
+
+  if (!Number.isInteger(seats) || seats < 1) {
+    throw new AppError('Seats must be a whole number of at least 1', 400);
+  }
+
+  const event = await Event.findByIdAndUpdate(
+    id,
+    { $inc: { seatsAvailable: seats } },
+    { new: true }
+  );
+
+  if (!event) {
+    throw new AppError('Event not found', 404);
+  }
+  return event;
+};
+
 module.exports = {
   createEvent,
   listUpcomingEvents,
   searchEvents,
   updateEvent,
   deleteEvent,
+  addSeats,
 };

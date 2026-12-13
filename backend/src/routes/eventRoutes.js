@@ -17,6 +17,7 @@ router.post('/:id/book', authenticate, bookingController.bookTickets);
 
 // Admin-only routes: first prove who you are, then check you are an admin.
 router.post('/', authenticate, requireAdmin, eventController.createEvent);
+router.post('/:id/add-seats', authenticate, requireAdmin, eventController.addSeats);
 router.put('/:id', authenticate, requireAdmin, eventController.updateEvent);
 router.delete('/:id', authenticate, requireAdmin, eventController.deleteEvent);
 

@@ -25,10 +25,16 @@ const deleteEvent = async (req, res) => {
   res.status(200).json({ message: 'Event deleted' });
 };
 
+const addSeats = async (req, res) => {
+  const event = await eventService.addSeats(req.params.id, req.body.seats);
+  res.status(200).json({ event });
+};
+
 module.exports = {
   createEvent,
   listEvents,
   searchEvents,
   updateEvent,
   deleteEvent,
+  addSeats,
 };
