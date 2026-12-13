@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import GuestRoute from './components/GuestRoute';
+import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import PlaceholderPage from './pages/PlaceholderPage';
@@ -14,15 +15,19 @@ export default function App() {
         <Route path="/register" element={<RegisterPage />} />
       </Route>
 
-      {/* Any logged-in user */}
+      {/* Any logged-in user, inside the navbar layout */}
       <Route element={<ProtectedRoute />}>
-        <Route path="/" element={<PlaceholderPage title="Events" />} />
-        <Route path="/bookings" element={<PlaceholderPage title="My Bookings" />} />
+        <Route element={<Layout />}>
+          <Route path="/" element={<PlaceholderPage title="Events" />} />
+          <Route path="/bookings" element={<PlaceholderPage title="My Bookings" />} />
+        </Route>
       </Route>
 
-      {/* Admins only */}
+      {/* Admins only, in the same layout */}
       <Route element={<ProtectedRoute adminOnly />}>
-        <Route path="/admin" element={<PlaceholderPage title="Admin" />} />
+        <Route element={<Layout />}>
+          <Route path="/admin" element={<PlaceholderPage title="Admin" />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

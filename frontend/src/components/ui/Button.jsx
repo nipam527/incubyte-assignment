@@ -2,9 +2,11 @@ const VARIANTS = {
   primary: 'bg-stamp text-card hover:bg-stamp-dark',
   dark: 'bg-ink text-card hover:bg-stamp',
   outline: 'border-2 border-ink bg-transparent text-ink hover:bg-ink hover:text-card',
+  // For use on dark backgrounds such as the navbar.
+  light: 'border-2 border-card bg-transparent text-card hover:bg-card hover:text-ink',
 };
 
-// A button in one of three styles. Any normal button prop (type, onClick,
+// A button in one of four styles. Any normal button prop (type, onClick,
 // disabled...) passes straight through.
 export default function Button({ variant = 'primary', className = '', ...props }) {
   return (
