@@ -10,11 +10,12 @@ const parseDate = (value) => {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 };
 
-// Validates the request body and returns a CLEAN object containing only
-// the fields we allow. Anything else the client sends is dropped, which
-// prevents mass-assignment (e.g. someone sending their own "_id").
-const validateEventInput = (input) => {
-  const { code, name, venue, category, date, price, seatsAvailable } = input;
+// Validates the fields that describe an event (everything except seats)
+// and returns a CLEAN object with only those fields. Used by both create
+// and update. Anything else the client sends is dropped, which prevents
+// mass-assignment (e.g. someone sending their own "_id").
+const validateEventDetails = (input) => {
+  const { code, name, venue, category, date, price } = input;
 
   if (!isNonEmptyString(code)) throw new AppError('Event code is required', 400);
   if (!isNonEmptyString(name)) throw new AppError('Event name is required', 400);
@@ -37,10 +38,6 @@ const validateEventInput = (input) => {
     throw new AppError('Price must be a number of 0 or more', 400);
   }
 
-  if (!Number.isInteger(seatsAvailable) || seatsAvailable < 0) {
-    throw new AppError('Seats available must be a whole number of 0 or more', 400);
-  }
-
   return {
     code: code.trim().toUpperCase(),
     name: name.trim(),
@@ -48,8 +45,19 @@ const validateEventInput = (input) => {
     category: category.toLowerCase(),
     date: parsedDate,
     price,
-    seatsAvailable,
   };
 };
 
-module.exports = { validateEventInput };
+// Creating an event also needs its starting number of seats.
+const validateEventInput = (input) => {
+  const details = validateEventDetails(input);
+
+  const { seatsAvailable } = input;
+  if (!Number.isInteger(seatsAvailable) || seatsAvailable < 0) {
+    throw new AppError('Seats available must be a whole number of 0 or more', 400);
+  }
+
+  return { ...details, seatsAvailable };
+};
+
+module.exports = { validateEventDetails, validateEventInput };
