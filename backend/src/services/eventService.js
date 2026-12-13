@@ -1,6 +1,8 @@
 const Event = require('../models/Event');
 const AppError = require('../utils/AppError');
+const escapeRegex = require('../utils/escapeRegex');
 const { validateEventInput } = require('../validators/eventValidator');
+const { parseSearchCriteria } = require('../validators/eventSearchValidator');
 
 const DUPLICATE_CODE_MESSAGE = 'Event code already exists';
 const MONGO_DUPLICATE_KEY = 11000;
@@ -29,4 +31,37 @@ const createEvent = async (input) => {
 const listUpcomingEvents = async () =>
   Event.find({ date: { $gt: new Date() } }).sort({ date: 1 });
 
-module.exports = { createEvent, listUpcomingEvents };
+// Case-insensitive "contains" match on a text field.
+const containsText = (text) => ({
+  $regex: escapeRegex(text),
+  $options: 'i',
+});
+
+// Builds the MongoDB filter from validated criteria. Every filter that was
+// supplied must match (AND). Past events are always excluded.
+const buildSearchFilter = (criteria) => {
+  const dateFilter = { $gt: new Date() };
+  if (criteria.startDate) dateFilter.$gte = criteria.startDate;
+  if (criteria.endDate) dateFilter.$lte = criteria.endDate;
+
+  const filter = { date: dateFilter };
+
+  if (criteria.name) filter.name = containsText(criteria.name);
+  if (criteria.venue) filter.venue = containsText(criteria.venue);
+  if (criteria.category) filter.category = criteria.category;
+
+  // "!== undefined" (not a truthiness check) so a price of 0 still counts.
+  const priceFilter = {};
+  if (criteria.minPrice !== undefined) priceFilter.$gte = criteria.minPrice;
+  if (criteria.maxPrice !== undefined) priceFilter.$lte = criteria.maxPrice;
+  if (Object.keys(priceFilter).length > 0) filter.price = priceFilter;
+
+  return filter;
+};
+
+const searchEvents = async (query) => {
+  const criteria = parseSearchCriteria(query);
+  return Event.find(buildSearchFilter(criteria)).sort({ date: 1 });
+};
+
+module.exports = { createEvent, listUpcomingEvents, searchEvents };
