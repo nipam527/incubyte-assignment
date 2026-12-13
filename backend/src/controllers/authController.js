@@ -5,5 +5,10 @@ const register = async (req, res) => {
   const user = await authService.register(req.body);
   res.status(201).json({ user });
 };
+const login = async (req, res) => {
+  const { user, token } = await authService.login(req.body);
+  res.status(200).json({ user, token });
+};
 
-module.exports = { register };
+
+module.exports = { register, login };

@@ -1,4 +1,5 @@
 const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const AppError = require('../utils/AppError');
 
@@ -22,6 +23,12 @@ const validateRegistration = ({ name, email, password }) => {
   }
 };
 
+// Signs a token carrying just enough to authorise later requests.
+const generateToken = (user) =>
+  jwt.sign({ id: user._id, role: user.role }, process.env.JWT_SECRET, {
+    expiresIn: process.env.JWT_EXPIRES_IN || '1d',
+  });
+
 const register = async (input) => {
   validateRegistration(input);
 
@@ -39,4 +46,27 @@ const register = async (input) => {
   return User.create({ name, email, password: hashedPassword });
 };
 
-module.exports = { register };
+const login = async ({ email, password }) => {
+  // typeof checks stop objects like { "$gt": "" } reaching the query
+  // (NoSQL injection).
+  if (
+    typeof email !== 'string' ||
+    typeof password !== 'string' ||
+    !email ||
+    !password
+  ) {
+    throw new AppError('Email and password are required', 400);
+  }
+
+  const user = await User.findOne({ email: email.toLowerCase() });
+  const passwordMatches = user && (await bcrypt.compare(password, user.password));
+
+  // One message for both cases, so attackers can't tell which emails exist.
+  if (!passwordMatches) {
+    throw new AppError('Invalid email or password', 401);
+  }
+
+  return { user, token: generateToken(user) };
+};
+
+module.exports = { register, login };
