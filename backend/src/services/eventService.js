@@ -1,7 +1,11 @@
 const Event = require('../models/Event');
 const AppError = require('../utils/AppError');
 const escapeRegex = require('../utils/escapeRegex');
-const { validateEventInput } = require('../validators/eventValidator');
+const assertValidObjectId = require('../utils/assertValidObjectId');
+const {
+  validateEventDetails,
+  validateEventInput,
+} = require('../validators/eventValidator');
 const { parseSearchCriteria } = require('../validators/eventSearchValidator');
 
 const DUPLICATE_CODE_MESSAGE = 'Event code already exists';
@@ -64,4 +68,34 @@ const searchEvents = async (query) => {
   return Event.find(buildSearchFilter(criteria)).sort({ date: 1 });
 };
 
-module.exports = { createEvent, listUpcomingEvents, searchEvents };
+// Updates an event's details. Seats are deliberately NOT updatable here:
+// they change only through bookings, cancellations and add-seats.
+const updateEvent = async (id, input) => {
+  assertValidObjectId(id, 'event id');
+  const data = validateEventDetails(input);
+
+  // The code must be unique among OTHER events; keeping its own code is fine.
+  if (await Event.exists({ code: data.code, _id: { $ne: id } })) {
+    throw new AppError(DUPLICATE_CODE_MESSAGE, 409);
+  }
+
+  let event;
+  try {
+    event = await Event.findByIdAndUpdate(id, data, {
+      new: true, // return the updated document
+      runValidators: true,
+    });
+  } catch (err) {
+    if (err.code === MONGO_DUPLICATE_KEY) {
+      throw new AppError(DUPLICATE_CODE_MESSAGE, 409);
+    }
+    throw err;
+  }
+
+  if (!event) {
+    throw new AppError('Event not found', 404);
+  }
+  return event;
+};
+
+module.exports = { createEvent, listUpcomingEvents, searchEvents, updateEvent };

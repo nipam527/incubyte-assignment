@@ -7,11 +7,12 @@ const router = express.Router();
 // Any logged-in user can browse and search events.
 router.get('/', authenticate, eventController.listEvents);
 
-// Keep "/search" ABOVE any "/:id" route added later, otherwise Express
-// would treat the word "search" as an event id.
+// Keep "/search" ABOVE any "/:id" route, otherwise Express would treat
+// the word "search" as an event id.
 router.get('/search', authenticate, eventController.searchEvents);
 
-// Order matters: first prove who you are, then check you are an admin.
+// Admin-only routes: first prove who you are, then check you are an admin.
 router.post('/', authenticate, requireAdmin, eventController.createEvent);
+router.put('/:id', authenticate, requireAdmin, eventController.updateEvent);
 
 module.exports = router;
